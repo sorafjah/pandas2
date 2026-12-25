@@ -9,7 +9,7 @@ JS="""([st,cam,n,size])=>{const s=__G.sim,C=__G.cam,V=__G.V3;C.near=.05;for(cons
  else b.start(function*(){while(1){p.pos.set(o.x,s.world.H(o.x,o.z),o.z);p.yaw=o.yaw;p.set(o.pose,9);p.face=o.f||{};p.tilt=o.tilt||0;p.roll=o.roll||0;if(o.y!==undefined)p.anchor={p:new V(o.x,o.y,o.z),q:new p.root.quaternion.constructor().setFromEuler(new C.rotation.constructor(0,o.yaw,o.lean||0,'YXZ')),center:true};b.focus=o.look?new V(...o.look):s.camPos;if(o.touch){p.touch=1}yield}}())}
  document.querySelector('#cv');const R=__G.R;R.setPixelRatio(1);R.setSize(size[0],size[1],false);C.aspect=size[0]/size[1];C.fov=cam.fov||34;C.updateProjectionMatrix();
  for(let i=0;i<n;i++){__G.step(1/30);C.position.set(...cam.p);C.lookAt(...cam.t);C.updateMatrixWorld()}
- if(cam.shell!==0)for(const b of s.brains)b.p.b.setShells(20);R.render(__G.scene,C);return R.domElement.toDataURL('image/png')}"""
+ if(cam.shell!==0)for(const b of s.brains)b.p.b.setShells(20);__G.ctl.target.set(...cam.t);__G.render();return R.domElement.toDataURL('image/png')}"""
 def shot(st,cam,n,size,name=None,q=88):
     im=img(pg.evaluate(JS,[st,cam,n,[size[0]*2,size[1]*2]])).resize(size,Image.LANCZOS)
     if name: im.save(OUT+name,quality=q,optimize=True,progressive=True)

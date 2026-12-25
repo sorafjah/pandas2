@@ -12,7 +12,7 @@ BGMは [BGM集♪](https://sorafjah.github.io/bgm/) の「ゆったり」。3D�
 
 ## ファイル
 - `js/body.js` 見た目（毛・ぬりわけ・顔）　`js/act.js` 姿勢と動き　`js/brain.js` 気まま（何をするか）
-- `js/crew.js` 8ひきの見た目と性格　`js/wear.js` かざり
+- `js/crew.js` 8ひきの見た目と性格　`js/wear.js` かざり　`js/real.js` 本物ふうの背景・影・ぼけ
 - `js/garden.js` `js/desk.js` ばしょ　`js/kit.js` 材質・空・明かり　`js/main.js` 操作・カメラ・設定　`js/audio.js` 音
 - `model/` 体の形。`tools/gen.py` で作る。`tools/export.html` は 3Dモデルズ用の .glb 書き出し
 - 直したら `index.html` と `js/main.js` の `?v=` と build を新しくする

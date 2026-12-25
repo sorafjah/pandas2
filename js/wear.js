@@ -1,6 +1,6 @@
 // かざり：頭の表面に ひとつ つける
 import * as T from 'three';
-import {leafGeo} from './kit.js?v=20261225c';
+import {leafGeo} from './kit.js?v=20261225d';
 const V3=T.Vector3,{sin,cos,PI}=Math;
 export function wear(p,kind,kit){const b=p.b,real=p.real,g=new T.Group(),s=real?.72:1,M=(c,o)=>kit.mat(c,{rough:.7,...o});
   const D={leaf:[.10,1,.22],band:[-.42,.80,.62],flower:[.50,.72,.52],ribbon:[.52,.80,.36],cap:[-.05,1,-.12],sprig:[-.52,.80,.34],acorn:[0,1,.10],beret:[.16,1,.02]}[kind];

@@ -1,16 +1,17 @@
 // ただただパンダ：全体の進行、さわる操作、カメラ、設定
 import * as T from 'three';
-import {loadBody,GL,LIGHT,clamp,lerp,smooth} from './body.js?v=20261225c';
-import {Panda} from './act.js?v=20261225c';
-import {Brain} from './brain.js?v=20261225c';
-import {Garden} from './garden.js?v=20261225c';
-import {Desk} from './desk.js?v=20261225c';
-import {Fx} from './fx.js?v=20261225c';
-import {CREW} from './crew.js?v=20261225c';
-import {wear} from './wear.js?v=20261225c';
-import {Sound} from './audio.js?v=20261225c';
-import {Kit,bambooStick,canvas,tex} from './kit.js?v=20261225c';
-const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,Q=T.Quaternion,$=s=>document.querySelector(s),V='?v=20261225c';
+import {loadBody,GL,LIGHT,clamp,lerp,smooth} from './body.js?v=20261225d';
+import {Panda} from './act.js?v=20261225d';
+import {Brain} from './brain.js?v=20261225d';
+import {Garden} from './garden.js?v=20261225d';
+import {Desk} from './desk.js?v=20261225d';
+import {Fx} from './fx.js?v=20261225d';
+import {CREW} from './crew.js?v=20261225d';
+import {wear} from './wear.js?v=20261225d';
+import {Post} from './real.js?v=20261225d';
+import {Sound} from './audio.js?v=20261225d';
+import {Kit,bambooStick,canvas,tex} from './kit.js?v=20261225d';
+const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,Q=T.Quaternion,$=s=>document.querySelector(s),V='?v=20261225d';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('tadapan.'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('tadapan.'+k,JSON.stringify(v))}catch{}};
 const qs=new URLSearchParams(location.search);
 const S={place:load('place','garden'),look:load('look','anime'),sky:load('sky','day'),num:load('num',6),wearanime:load('wearanime',false),wearreal:load('wearreal',false),snd:load('snd',true),mus:load('mus',true)};
@@ -24,6 +25,9 @@ const small=min(screen.width,screen.height)<560,Qy=small?1:2;let pr=min(devicePi
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.08,220);
 const sim={brains:[],balls:[],foods:[],camPos:cam.position,scene,snd:new Sound(),world:null,fx:null,auto:false,follow:null};sim.snd.on=S.snd;sim.snd.music=S.mus;sim.fx=new Fx(scene);
 
+// 本物ふうは 奥を ぼかして 描く
+let post=null;
+function draw(){const w=sim.world;if(w&&w.dof&&R.extensions.has('EXT_color_buffer_float')){if(!post)post=new Post(R);post.render(scene,cam,cam.position.distanceTo(ctl.target),w.dof)}else R.render(scene,cam)}
 // ---- 場面をつくる
 let env=null,building=0,kit=null;
 function envMap(){const p=new T.PMREMGenerator(R),s=new T.Scene(),g=new T.SphereGeometry(10,24,16),m=new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 v=normalize(d);vec3 c=mix(vec3(.30,.27,.20),vec3(.75,.85,1.),smoothstep(-.2,.5,v.y));c+=vec3(3.,2.8,2.4)*smoothstep(.80,.92,dot(v,normalize(vec3(.5,.7,.5))));c+=vec3(1.2)*step(abs(v.x+.55),.22)*step(abs(v.y-.35),.25)*step(v.z,0.);gl_FragColor=vec4(c,1.);}'});s.add(new T.Mesh(g,m));const t=p.fromScene(s,.02).texture;p.dispose();return t}
@@ -107,7 +111,7 @@ function stopAuto(){if(!sim.auto)return;sim.auto=false;$('#bAuto').setAttribute(
 $('#bFood').onclick=()=>{sim.snd.start();const c=sim.world.center,a=random()*7,r=random()*1.8;addFood(ctl.T.x*.6+c[0]*.4+cos(a)*r,ctl.T.z*.6+c[1]*.4+sin(a)*r);sim.snd.drop()};
 $('#bBall').onclick=()=>{sim.snd.start();addBall()};
 $('#bAuto').onclick=()=>{sim.snd.start();if(sim.auto){stopAuto();sim.follow=null}else{sim.auto=true;ctl.shot=0;$('#bAuto').setAttribute('aria-pressed',true);document.body.classList.add('auto')}sim.snd.ui()};
-$('#bCam').onclick=()=>{sim.snd.start();sim.snd.shutter();R.render(scene,cam);cv.toBlob(async b=>{const n='tadatada-panda.jpg',f=new File([b],n,{type:'image/jpeg'});$('#flash').classList.remove('go');void $('#flash').offsetWidth;$('#flash').classList.add('go');if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)},'image/jpeg',.93)};
+$('#bCam').onclick=()=>{sim.snd.start();sim.snd.shutter();draw();cv.toBlob(async b=>{const n='tadatada-panda.jpg',f=new File([b],n,{type:'image/jpeg'});$('#flash').classList.remove('go');void $('#flash').offsetWidth;$('#flash').classList.add('go');if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)},'image/jpeg',.93)};
 $('#bSnd').onclick=()=>{S.snd=!S.snd;save('snd',S.snd);sim.snd.start();sim.snd.setOn(S.snd);sync()};
 chip.onclick=()=>{if(!chipB)return;if(sim.follow===chipB&&!sim.auto){sim.follow=null;ctl.D=fit(ctl.v.dist);ctl.T.set(...ctl.v.target);if(innerWidth<innerHeight)ctl.T.y+=.62}else{stopAuto();sim.follow=chipB;ctl.D=min(ctl.D,3.1*lerp(.8,1,chipB.p.size)*(innerWidth<innerHeight?1.15:1));ctl.P=min(ctl.P,.32)}chipT=6;sim.snd.ui()};
 const sheet=$('#sheet');let page=0;
@@ -115,7 +119,7 @@ function open(p){page=p;sheet.hidden=false;$('#how').hidden=p!==0;$('#pick').hid
 function close(){sheet.hidden=true;document.body.classList.remove('sheet');save('seen',1);first=false;sim.snd.start();sync()}
 let first=true;
 $('#toPick').onclick=()=>{sim.snd.start();if(first)open(1);else close()};$('#go').onclick=()=>{close();sim.snd.squeak(.6)};$('#bHow').onclick=()=>open(0);$('#bSet').onclick=()=>open(1);$('#bCrew').onclick=()=>open(2);$('#wear').onclick=()=>{const k='wear'+S.look;S[k]=!S[k];save(k,S[k]);for(const b of sim.brains)b.p.wear.visible=S[k];sync();sim.snd.ui()};
-function album(){const L=$('#cards');L.textContent='';CREW.forEach((c,i)=>{const b=document.createElement('button'),m=document.createElement('img'),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('small');m.src='img/c-'+S.look+'-'+c.key+'.jpg?v=2';m.alt='';m.width=300;m.height=260;n.textContent=c.name;k.textContent=c.kind;a.textContent=c.about;const d=document.createElement('div');d.append(n,k,a);b.append(m,d);b.onclick=()=>{if(S.num<=i){S.num=i+1;save('num',S.num);crew()}close();meet(sim.brains[i])};L.append(b)})}
+function album(){const L=$('#cards');L.textContent='';CREW.forEach((c,i)=>{const b=document.createElement('button'),m=document.createElement('img'),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('small');m.src='img/c-'+S.look+'-'+c.key+'.jpg?v=3';m.alt='';m.width=300;m.height=260;n.textContent=c.name;k.textContent=c.kind;a.textContent=c.about;const d=document.createElement('div');d.append(n,k,a);b.append(m,d);b.onclick=()=>{if(S.num<=i){S.num=i+1;save('num',S.num);crew()}close();meet(sim.brains[i])};L.append(b)})}
 function meet(b){if(!b)return;stopAuto();chipB=b;chipT=6;sim.follow=b;ctl.D=3.0*lerp(.8,1,b.p.size)*(innerWidth<innerHeight?1.15:1);ctl.P=.2;if(!b.p.anchor){const y=b.p.yaw+.2;let d=y-ctl.Y;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;ctl.Y+=d}sim.snd.squeak(b.p.vo);b.p.bump(1.5)}$('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet&&!first)close()});
 function sync(){for(const b of document.querySelectorAll('[data-set]'))b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.val);$('#num').textContent=S.num+'ひき';$('#mus').setAttribute('aria-pressed',S.mus);$('#wear').setAttribute('aria-pressed',S['wear'+S.look]);$('#bSnd').setAttribute('aria-pressed',S.snd);$('#toPick').textContent=first?'つぎへ':'とじる';$('#go').textContent=first?'めでる':'とじる';$('#x').hidden=first;$('#bSnd').setAttribute('aria-label',S.snd?'音をけす':'音をだす')}
 for(const b of document.querySelectorAll('[data-set]'))b.onclick=()=>{const k=b.dataset.set,v=b.dataset.val;if(S[k]===v)return;S[k]=v;save(k,v);sync();sim.snd.ui();if(k==='sky'){sim.world.setSky(v);sim.snd.sky=v}else build()};
@@ -143,8 +147,8 @@ function size(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight,false);cam.
 addEventListener('resize',()=>{size();if(G.ready&&!sim.follow&&!sim.auto)ctl.D=fit(ctl.v.dist)});
 document.addEventListener('visibilitychange',()=>{const c=sim.snd.c;if(c){document.hidden?c.suspend():c.resume();sim.snd.bgm()}});
 let last=0,ft=16,ftN=0;
-function loop(t){requestAnimationFrame(loop);if(G.manual||!G.ready||document.hidden){last=t;return}const raw=t-last;last=t;if(raw<=0)return;const dt=min(raw/1000,1/20);step(dt);R.render(scene,cam);
+function loop(t){requestAnimationFrame(loop);if(G.manual||!G.ready||document.hidden){last=t;return}const raw=t-last;last=t;if(raw<=0)return;const dt=min(raw/1000,1/20);step(dt);draw();
   // おもい端末では きれいさを 少しさげる
   if(raw<250){ft+=(raw-ft)*.04;if(++ftN>110){ftN=0;if(ft>29&&(pr>.85||shellK>.55)){pr=max(.8,pr*.85);shellK=max(.5,shellK*.82);size()}else if(ft<14&&pr<min(devicePixelRatio,small?2:1.75)&&!load('slow',0)){pr=min(pr*1.08,min(devicePixelRatio,small?2:1.75));size()}if(pr<1)save('slow',1)}}}
-const G=window.__G={S,sim,ctl,cam,R,scene,step,manual:false,ready:false,build,crew,addFood,addBall,open,close,render:()=>R.render(scene,cam),V3};
+const G=window.__G={S,sim,ctl,cam,R,scene,step,manual:false,ready:false,build,crew,addFood,addBall,open,close,render:()=>draw(),V3};
 size();open(load('seen',0)?1:0);sync();GL.shells=small?14:18;build();requestAnimationFrame(loop);
