@@ -1,19 +1,19 @@
 // ただただパンダ：全体の進行、さわる操作、カメラ、設定
 import * as T from 'three';
-import {loadBody,GL,LIGHT,clamp,lerp,smooth} from './body.js?v=20261225b';
-import {Panda} from './act.js?v=20261225b';
-import {Brain} from './brain.js?v=20261225b';
-import {Garden} from './garden.js?v=20261225b';
-import {Desk} from './desk.js?v=20261225b';
-import {Fx} from './fx.js?v=20261225b';
-import {CREW} from './crew.js?v=20261225b';
-import {wear} from './wear.js?v=20261225b';
-import {Sound} from './audio.js?v=20261225b';
-import {Kit,bambooStick,canvas,tex} from './kit.js?v=20261225b';
-const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,Q=T.Quaternion,$=s=>document.querySelector(s),V='?v=20261225b';
+import {loadBody,GL,LIGHT,clamp,lerp,smooth} from './body.js?v=20261225c';
+import {Panda} from './act.js?v=20261225c';
+import {Brain} from './brain.js?v=20261225c';
+import {Garden} from './garden.js?v=20261225c';
+import {Desk} from './desk.js?v=20261225c';
+import {Fx} from './fx.js?v=20261225c';
+import {CREW} from './crew.js?v=20261225c';
+import {wear} from './wear.js?v=20261225c';
+import {Sound} from './audio.js?v=20261225c';
+import {Kit,bambooStick,canvas,tex} from './kit.js?v=20261225c';
+const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,Q=T.Quaternion,$=s=>document.querySelector(s),V='?v=20261225c';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('tadapan.'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('tadapan.'+k,JSON.stringify(v))}catch{}};
 const qs=new URLSearchParams(location.search);
-const S={place:load('place','garden'),look:load('look','anime'),sky:load('sky','day'),num:load('num',6),wearanime:load('wearanime',true),wearreal:load('wearreal',false),snd:load('snd',true),mus:load('mus',true)};
+const S={place:load('place','garden'),look:load('look','anime'),sky:load('sky','day'),num:load('num',6),wearanime:load('wearanime',false),wearreal:load('wearreal',false),snd:load('snd',true),mus:load('mus',true)};
 for(const k of['place','look','sky'])if(qs.get(k))S[k]=qs.get(k);if(qs.get('num'))S.num=+qs.get('num');
 if(!['garden','desk'].includes(S.place))S.place='garden';if(!['anime','real'].includes(S.look))S.look='anime';if(!['day','eve','night','snow'].includes(S.sky))S.sky='day';S.num=clamp(S.num|0||6,1,8);
 
@@ -115,7 +115,7 @@ function open(p){page=p;sheet.hidden=false;$('#how').hidden=p!==0;$('#pick').hid
 function close(){sheet.hidden=true;document.body.classList.remove('sheet');save('seen',1);first=false;sim.snd.start();sync()}
 let first=true;
 $('#toPick').onclick=()=>{sim.snd.start();if(first)open(1);else close()};$('#go').onclick=()=>{close();sim.snd.squeak(.6)};$('#bHow').onclick=()=>open(0);$('#bSet').onclick=()=>open(1);$('#bCrew').onclick=()=>open(2);$('#wear').onclick=()=>{const k='wear'+S.look;S[k]=!S[k];save(k,S[k]);for(const b of sim.brains)b.p.wear.visible=S[k];sync();sim.snd.ui()};
-function album(){const L=$('#cards');L.textContent='';CREW.forEach((c,i)=>{const b=document.createElement('button'),m=document.createElement('img'),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('small');m.src='img/c-'+S.look+'-'+c.key+'.jpg?v=1';m.alt='';m.width=300;m.height=260;n.textContent=c.name;k.textContent=c.kind;a.textContent=c.about;const d=document.createElement('div');d.append(n,k,a);b.append(m,d);b.onclick=()=>{if(S.num<=i){S.num=i+1;save('num',S.num);crew()}close();meet(sim.brains[i])};L.append(b)})}
+function album(){const L=$('#cards');L.textContent='';CREW.forEach((c,i)=>{const b=document.createElement('button'),m=document.createElement('img'),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('small');m.src='img/c-'+S.look+'-'+c.key+'.jpg?v=2';m.alt='';m.width=300;m.height=260;n.textContent=c.name;k.textContent=c.kind;a.textContent=c.about;const d=document.createElement('div');d.append(n,k,a);b.append(m,d);b.onclick=()=>{if(S.num<=i){S.num=i+1;save('num',S.num);crew()}close();meet(sim.brains[i])};L.append(b)})}
 function meet(b){if(!b)return;stopAuto();chipB=b;chipT=6;sim.follow=b;ctl.D=3.0*lerp(.8,1,b.p.size)*(innerWidth<innerHeight?1.15:1);ctl.P=.2;if(!b.p.anchor){const y=b.p.yaw+.2;let d=y-ctl.Y;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;ctl.Y+=d}sim.snd.squeak(b.p.vo);b.p.bump(1.5)}$('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet&&!first)close()});
 function sync(){for(const b of document.querySelectorAll('[data-set]'))b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.val);$('#num').textContent=S.num+'ひき';$('#mus').setAttribute('aria-pressed',S.mus);$('#wear').setAttribute('aria-pressed',S['wear'+S.look]);$('#bSnd').setAttribute('aria-pressed',S.snd);$('#toPick').textContent=first?'つぎへ':'とじる';$('#go').textContent=first?'めでる':'とじる';$('#x').hidden=first;$('#bSnd').setAttribute('aria-label',S.snd?'音をけす':'音をだす')}
 for(const b of document.querySelectorAll('[data-set]'))b.onclick=()=>{const k=b.dataset.set,v=b.dataset.val;if(S[k]===v)return;S[k]=v;save(k,v);sync();sim.snd.ui();if(k==='sky'){sim.world.setSky(v);sim.snd.sky=v}else build()};

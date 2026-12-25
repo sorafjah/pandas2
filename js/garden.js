@@ -1,6 +1,6 @@
 // 屋外：竹林にかこまれた ひろば。ブランコ、すべり台、木、丸太
 import * as T from 'three';
-import {Kit,V3,rng,canvas,tex,skyMat,applySky,lights,Swing,leafGeo} from './kit.js?v=20261225b';
+import {Kit,V3,rng,canvas,tex,skyMat,applySky,lights,Swing,leafGeo} from './kit.js?v=20261225c';
 import {mergeVertices} from '../lib/BufferGeometryUtils.js';
 const {sin,cos,PI,max,min,hypot,sqrt,abs,random}=Math;
 const soft=g=>{g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-4);g.computeVertexNormals();return g};

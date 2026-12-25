@@ -1,6 +1,6 @@
 // ハート・星・ほこり・音符など、ふわっと出て消えるもの
 import * as T from 'three';
-import {canvas} from './kit.js?v=20261225b';
+import {canvas} from './kit.js?v=20261225c';
 const {sin,cos,PI,random}=Math,V3=T.Vector3;
 const draw={
   heart:x=>{x.fillStyle='#ff7d92';x.beginPath();x.moveTo(32,54);x.bezierCurveTo(-6,30,8,6,24,10);x.quadraticCurveTo(31,12,32,20);x.quadraticCurveTo(33,12,40,10);x.bezierCurveTo(56,6,70,30,32,54);x.fill();x.fillStyle='rgba(255,255,255,.65)';x.beginPath();x.ellipse(20,21,5,7,.6,0,7);x.fill()},

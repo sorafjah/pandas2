@@ -1,6 +1,6 @@
 // パンダの気まま：1ぴきずつ、したいことを自分で決めて動く。動作は function* で上から順に書いてある（yield で1コマ待つ）
 import * as T from 'three';
-import {clamp,lerp,smooth} from './body.js?v=20261225b';
+import {clamp,lerp,smooth} from './body.js?v=20261225c';
 const {sin,cos,PI,max,min,abs,random,hypot,atan2,exp}=Math,V3=T.Vector3,Q=T.Quaternion;
 const rnd=(a,b)=>a+(b-a)*random(),one=a=>a[random()*a.length|0],wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 const va=new V3(),vb=new V3(),Y=new V3(0,1,0),X=new V3(1,0,0);

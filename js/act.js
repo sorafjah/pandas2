@@ -1,6 +1,6 @@
 // パンダの動き：姿勢（骨の角度）をなめらかにまぜ、床にのせ、顔とぽよぽよを足す
 import * as T from 'three';
-import {Body,clamp,lerp,smooth} from './body.js?v=20261225b';
+import {Body,clamp,lerp,smooth} from './body.js?v=20261225c';
 const {sin,cos,PI,max,min,abs,random,exp,hypot,atan2}=Math,DG=PI/180,V3=T.Vector3,Q=T.Quaternion;
 // 姿勢：[x,y,z]度。x＋=前にたおす（足は後ろへ）。arm/fore/hand/leg/shin/foot は左の値で、右は左右反対になる
 const P=(o,sq=1)=>(o.sq=sq,o);
