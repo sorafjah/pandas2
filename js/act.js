@@ -1,6 +1,6 @@
 // パンダの動き：姿勢（骨の角度）をなめらかにまぜ、床にのせ、顔とぽよぽよを足す
 import * as T from 'three';
-import {Body,clamp,lerp,smooth} from './body.js';
+import {Body,clamp,lerp,smooth} from './body.js?v=20261225b';
 const {sin,cos,PI,max,min,abs,random,exp,hypot,atan2}=Math,DG=PI/180,V3=T.Vector3,Q=T.Quaternion;
 // 姿勢：[x,y,z]度。x＋=前にたおす（足は後ろへ）。arm/fore/hand/leg/shin/foot は左の値で、右は左右反対になる
 const P=(o,sq=1)=>(o.sq=sq,o);
@@ -15,6 +15,7 @@ export const POSE={
   side:P({hips:[-14,0,-84],spine:[14,0,0],chest:[12,0,0],neck:[20,0,0],head:[20,0,8],arm:[-26,0,4],fore:[-44,0,0],hand:[10,0,0],leg:[-34,0,6],shin:[34,0,0],foot:[0,0,0]}),
   hang:P({hips:[-66,0,0],spine:[6,0,0],chest:[6,0,0],neck:[22,0,0],head:[22,0,0],arm:[12,0,24],fore:[-26,0,-6],hand:[30,0,0],leg:[24,0,16],shin:[-14,0,0],foot:[22,0,0],tail:[60,0,0]},.86),
   up:P({hips:[-76,0,0],spine:[4,0,0],chest:[2,0,0],neck:[28,0,0],head:[32,0,0],arm:[-54,0,20],fore:[-26,0,-10],hand:[-10,0,0],leg:[64,0,8],shin:[12,0,0],foot:[-2,0,0],tail:[60,0,0]},.8),
+  shy:P({hips:[-62,0,0],spine:[10,0,0],chest:[18,0,0],neck:[30,0,0],head:[40,0,0],arm:[-40,0,2],fore:[-86,0,-34],hand:[-20,0,0],leg:[-6,-12,26],shin:[-4,0,-8],foot:[-8,0,0],tail:[90,0,0]},.64),
   swing:P({hips:[-76,0,0],spine:[6,0,0],chest:[12,0,0],neck:[22,0,0],head:[30,0,0],arm:[-72,0,34],fore:[-52,0,-4],hand:[-10,0,0],leg:[-2,0,14],shin:[18,0,0],foot:[-6,0,0],tail:[90,0,0]},.68),
   slide:P({hips:[-80,0,0],spine:[6,0,0],chest:[10,0,0],neck:[24,0,0],head:[32,0,0],arm:[-74,0,46],fore:[-34,0,0],hand:[-10,0,0],leg:[-4,0,24],shin:[2,0,0],foot:[-14,0,0],tail:[90,0,0]},.68),
   climb:P({hips:[-86,0,0],spine:[4,0,0],chest:[4,0,0],neck:[8,0,0],head:[8,0,0],arm:[-46,0,24],fore:[-14,0,-36],hand:[4,0,0],leg:[-14,0,34],shin:[34,0,-30],foot:[0,0,0],tail:[70,0,0]},.75),
@@ -46,14 +47,14 @@ export class Panda{
     if(g>.01){const st=(real?.80:.46)*this.size*(1+this.run*.75);if(mv)this.cyc+=dt*this.v/st;const w=this.cyc*PI*2,r=this.run,am=lerp(25,40,r);
       const leg=(n,m,s,ph)=>{const p=w+ph,sw=sin(p),lf=max(0,cos(p));this.off(n+s,-sw*am*g*(n==='leg'?1:.92),0,0);this.off(m+s,lf*(n==='leg'?44:-40)*g*(1+r*.3),0,0);this.off((n==='leg'?'foot':'hand')+s,(sw*am*.8+(n==='leg'?-lf*30:lf*46))*g,0,0)};
       const o=r>.5?[0,.4,PI,PI+.4]:[0,PI,PI*.5,PI*1.5];leg('leg','shin','L',o[0]);leg('leg','shin','R',o[1]);leg('arm','fore','L',o[2]);leg('arm','fore','R',o[3]);
-      const wd=(1-r);this.off('hips',r*9*sin(w+.6)*g,wd*7*sin(w)*g,wd*7*cos(w)*g);this.off('chest',-r*16*sin(w)*g,-wd*9*sin(w)*g,-wd*5*cos(w)*g);this.off('head',r*7*sin(w)*g+3*sin(w*2)*g*wd,0,-wd*5*cos(w+.4)*g)}
+      const wd=(1-r)*(this.sway||1);this.off('hips',r*9*sin(w+.6)*g,wd*7*sin(w)*g,wd*7*cos(w)*g);this.off('chest',-r*16*sin(w)*g,-wd*9*sin(w)*g,-wd*5*cos(w)*g);this.off('head',r*7*sin(w)*g+3*sin(w*2)*g*wd,0,-wd*5*cos(w+.4)*g)}
     // ---- 息
     const br=sin(t*(this.F.sleep>.5?1.5:2.3)+this.ph);this.off('chest',-1.3*br*(this.brK??1),0,0);
     // ---- 見る
     const hb=B.head;let ty=0,tp=0;const L=this.look;if(L&&this.lookK>0){hb.parent.getWorldQuaternion(q1);q1.multiply(this.PQ[this.pose].head);v1.copy(L).sub(hb.getWorldPosition(v2)).applyQuaternion(q1.invert());ty=clamp(atan2(v1.x,v1.z)/DG,-90,90);tp=clamp(-atan2(v1.y,hypot(v1.x,v1.z))/DG,-50,45)}
     const kl=1-exp(-dt*5),ly=clamp(ty,-58,58)*.85*this.lookK,lp=tp*.8*this.lookK;this.hy+=(ly-this.hy)*kl;this.hp+=(lp-this.hp)*kl;this.hr+=(this.tilt-this.hr)*kl;
     // ---- 姿勢をまぜる
-    const k=this.first?1:1-exp(-dt*this.rate),PQ=this.PQ[this.pose];this.first=false;
+    const k=this.first?1:1-exp(-dt*this.rate*(this.rateK||1)),PQ=this.PQ[this.pose];this.first=false;
     for(const n of NAMES){this.q[n].slerp(PQ[n],k);B[n].quaternion.copy(this.q[n]);const a=A[n];if(a)B[n].quaternion.multiply(qe(a[0],a[1],a[2],q1))}
     q1.setFromAxisAngle(Y,this.hy*DG*.35);q2.setFromAxisAngle(X,this.hp*DG*.3);B.neck.quaternion.multiply(q1).multiply(q2);qe(this.hp*.7,this.hy*.65,this.hr,q1);B.head.quaternion.multiply(q1);
     this.sp+=(PQ.sq-this.sp)*k;for(const n of['spine','chest','neck'])B[n].position.copy(B[n].userData.r).multiplyScalar(n==='neck'?lerp(1,this.sp,.5):this.sp);
@@ -76,7 +77,7 @@ export class Panda{
     if(this.anchor){this.root.position.copy(this.anchor.p);this.root.quaternion.copy(this.anchor.q)}
     this.root.updateMatrixWorld(true);b.skel.update();
     // ---- 顔
-    const F=this.F,f=this.face,kf=1-exp(-dt*16);for(const n of['open','happy','sleep','gyu','star','jaw','tongue','blush']){const d=n==='open'?1:n==='blush'?.45:0;F[n]+=((f[n]??d)-F[n])*(n==='jaw'?1-exp(-dt*26):kf)}
+    const F=this.F,f=this.face,kf=1-exp(-dt*16);for(const n of['open','happy','sleep','gyu','star','jaw','tongue','blush']){const d=n==='open'?1:n==='blush'?(this.blushD??.45):0;F[n]+=((f[n]??d)*(n==='open'?(this.openD||1):1)-F[n])*(n==='jaw'?1-exp(-dt*26):kf)}
     this.blinkT-=dt;if(this.blinkT<0){this.blinkT=1.8+random()*3.6;this.bl=.17}this.bl-=dt;const bk=this.bl>0?1-sin(PI*clamp(this.bl/.17)):1;
     const rx=clamp((ty-this.hy)/45,-1,1),ry=clamp(-(tp-this.hp)/40,-1,1);Object.assign(b.f,F,{open:F.open*bk,gx:L?rx:0,gy:L?ry:0,mouth:f.mouth||'w'});b.drawFace();
     // さわったところの毛

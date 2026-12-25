@@ -1,7 +1,7 @@
 // 場面づくりの道具：材質（本物ふう／ぬりわけ）、りんかく線、もよう、空と明かり
 import * as T from 'three';
 import {RoundedBoxGeometry} from '../lib/RoundedBoxGeometry.js';
-import {LIGHT} from './body.js';
+import {LIGHT} from './body.js?v=20261225b';
 const {sin,cos,PI,max,min,random}=Math;
 export const V3=T.Vector3;
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}

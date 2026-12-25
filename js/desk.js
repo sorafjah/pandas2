@@ -1,6 +1,6 @@
 // 仕事中のデスク：ノートPC、ノート、マグ。えんぴつのブランコ、本とじょうぎのすべり台。1単位＝パンダ1ぴきぶん
 import * as T from 'three';
-import {Kit,V3,rng,canvas,tex,skyMat,applySky,lights,Swing,leafGeo} from './kit.js';
+import {Kit,V3,rng,canvas,tex,skyMat,applySky,lights,Swing,leafGeo} from './kit.js?v=20261225b';
 const {sin,cos,PI,max,min,hypot,sqrt,abs,random}=Math;
 const FONT='"BIZ UDPGothic","Hiragino Sans",sans-serif';
 const LINES=['ささの在庫が、のこりわずかです。','至急、3トンほど発注ねがいます。','ささささささささささ','本日の予定：ごろごろ（終日）','おひるねのため、離席します。','会議は、ささを食べながら。','たけのこも、かのうであれば。','進捗：とてもねむい','ｓｓｓｓｓささｓｓｓ','いつもお世話になっております。パンダです。','しめきり？ おいしいのですか。','ころがっていたら保存されました。'];

@@ -1,6 +1,6 @@
 // パンダの見た目。kind='real'（毛の層）/'anime'（ぬりわけ＋りんかく線）。1単位=1m、正面+z、パンダの左が+x
 import * as T from 'three';
-import {furTexture} from './fur3d.js';
+import {furTexture} from './fur3d.js?v=20261225b';
 const {sin,cos,PI,max,min,abs,random}=Math;
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 
@@ -31,16 +31,17 @@ vec3 rest(){vec3 q=position-uTouch.xyz;float t=exp(-dot(q,q)/.012)*uTouch.w;retu
 `;
 // もよう：目のまわり（1ぴきごとに形がちがう）と肉球は、式で計算してくっきり出す
 const PAT=/*glsl*/`
-uniform vec3 uHC;uniform vec4 uPatch;uniform vec4 uPatch2;
+uniform vec3 uHC;uniform vec4 uPatch;uniform vec4 uPatch2;uniform vec4 uSpot;
+float spot(vec3 r){if(uSpot.x<.5)return -1.;if(uSpot.x<1.5){if(r.z>-.25)return -1.;vec2 p=vec2(abs(r.x),r.y-uSpot.z)/uSpot.w+vec2(0.,.55);float d=p.x+p.y>1.?length(p-vec2(.25,.75))-.3536:sqrt(min(dot(p-vec2(0.,1.),p-vec2(0.,1.)),dot(p-.5*max(p.x+p.y,0.),p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);return -d*uSpot.w;}if(r.y<uSpot.w*4.)return -1.;vec2 q=(r.xz-uSpot.yz)*vec2(1.,.82);return uSpot.w-length(q);}
 float eyeP(vec3 h){vec2 e=vec2(abs(h.x)-uPatch.x,h.y-uPatch.y);float a=uPatch2.x;e=mat2(cos(a),-sin(a),sin(a),cos(a))*e;float k=1.-e.y*uPatch2.y;return (1.-length(e/(uPatch.zw*vec2(k,1.))))*min(uPatch.z,uPatch.w)-9.*step(h.z,uPatch2.z);}
 `;
 const FV=/*glsl*/`
-uniform float uN,uShell,uWind;
+uniform float uN,uShell,uWind,uFluff;
 varying vec3 vR,vN,vTg,vW;varying vec4 vP,vF;varying float vH;
 #include <shadowmap_pars_vertex>
 void main(){
  float h=uShell>0.?(float(gl_InstanceID)+1.)/uN:0.;vH=h;
- float L=aFur.x*.08*1.12;mat4 m=skm();
+ float L=aFur.x*.08*1.12*uFluff;mat4 m=skm();
  vec3 n=normalize(normal),f=normalize(aFlow.xyz+1e-4);vec3 q=position-uTouch.xyz;float t=exp(-dot(q,q)/.022)*uTouch.w;
  f=normalize(f+uTouchV*t*3.-n*dot(uTouchV,n)*t*3.);
  float lay=mix(aFur.y,.95,t*.8),up=sqrt(max(0.,1.-lay*lay));
@@ -68,7 +69,7 @@ void main(){
  if(uShell>0.){if(vF.x<.0016)discard;float len=.50+cl*.68,H=vH/len,th=.05+.62*H*H;if(H>1.04||t.r<th)discard;}
  vec3 h=vR-uHC;float hd=step(-.2,h.z)*step(0.,vP.w);
  float jit=((t.g-.5)*.020+(cl-.5)*.022)*smoothstep(.0,.03,vF.x)+(t.g-.5)*.004;
- float mk=vP.x*.12+jit;
+ float mk=max(vP.x*.12,spot(vR))+jit;
  float ep=eyeP(h)*hd+(t.g-.5)*.010+(cl-.5)*.006;
  float bl=max(smoothstep(-.006,.008,mk),smoothstep(-.004,.006,ep)*hd);
  // 白い毛：うっすら生成り。よごれは 背中と おしり
@@ -119,7 +120,7 @@ varying vec3 vR,vN,vW;varying vec4 vP;varying float vAo;uniform float uOut;unifo
 #include <shadowmap_pars_fragment>
 ${PAT}
 void main(){vec3 h=vR-uHC;float hd=step(-.05,h.z)*step(0.,vP.w);
- float mk=vP.x*.12,ep=eyeP(h)*hd,w1=fwidth(mk)*.7+1e-4,w2=min(fwidth(ep)*.7,.006)+1e-4;float bl=max(smoothstep(-w1,w1,mk),smoothstep(-w2,w2,ep)*hd);
+ float mk=max(vP.x*.12,spot(vR)),ep=eyeP(h)*hd,w1=fwidth(mk)*.7+1e-4,w2=min(fwidth(ep)*.7,.006)+1e-4;float bl=max(smoothstep(-w1,w1,mk),smoothstep(-w2,w2,ep)*hd);
  if(uOut>0.){gl_FragColor=vec4(mix(uLine,uLine*.45,bl)*(uSky*.45+uSunC*.35),1.);}
  else{
  vec3 n=normalize(vN),V=normalize(cameraPosition-vW);float sh=1.;
@@ -146,7 +147,7 @@ function faceAtlas(){if(faceTex)return faceTex;const S=256,c=document.createElem
   const ellipse=(a,b,rx,ry,col)=>{x.fillStyle=col;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()};
   const ball=(cut)=>{x.save();if(cut){x.beginPath();x.rect(-128,cut,256,200);x.clip()}ellipse(0,0,66,78,'#fff');ellipse(0,0,60,72,'#2a1712');const g=x.createLinearGradient(0,-70,0,74);g.addColorStop(0,'#1a0d0c');g.addColorStop(.55,'#4a2a1e');g.addColorStop(1,'#a8693f');ellipse(0,3,53,64,g);ellipse(0,0,31,40,'#120908');ellipse(-20,-30,21,25,'#fff');ellipse(24,30,11,12,'rgba(255,255,255,.92)');ellipse(0,52,24,9,'rgba(255,214,170,.55)');x.restore()};
   const line=(w,col,f)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();f();x.stroke()},W='#fff6ee';
-  cell(0,0,()=>ball());cell(1,0,()=>{ball(-14);line(13,W,()=>{x.moveTo(-66,-8);x.quadraticCurveTo(0,-34,66,-8)})});
+  cell(0,0,()=>ball());cell(1,0,()=>{x.save();x.beginPath();x.moveTo(-90,30);x.quadraticCurveTo(0,-24,90,30);x.lineTo(90,128);x.lineTo(-90,128);x.closePath();x.clip();ellipse(0,10,66,72,'#fff');ellipse(0,10,60,66,'#2a1712');const g=x.createLinearGradient(0,-20,0,74);g.addColorStop(0,'#2a1712');g.addColorStop(1,'#a8693f');ellipse(0,12,53,59,g);ellipse(0,12,31,38,'#120908');ellipse(-22,16,13,11,'#fff');ellipse(22,44,9,8,'rgba(255,255,255,.9)');x.restore();line(15,W,()=>{x.moveTo(-72,20);x.quadraticCurveTo(0,-14,72,20)})});
   cell(2,0,()=>line(15,W,()=>{x.moveTo(-54,-4);x.quadraticCurveTo(0,46,54,-4)}));cell(3,0,()=>line(17,W,()=>{x.moveTo(-54,26);x.quadraticCurveTo(0,-54,54,26)}));
   cell(4,0,()=>line(16,W,()=>{x.moveTo(44,-44);x.lineTo(-36,0);x.lineTo(44,44)}));
   cell(5,0,()=>{ball();for(const[a,b,r]of[[-22,-28,30],[26,28,17]]){x.fillStyle='#fff';x.beginPath();for(let i=0;i<10;i++){const q=i*PI/5-PI/2,l=i%2?r*.5:r;x.lineTo(a+cos(q)*l,b+sin(q)*l)}x.fill()}});
@@ -169,8 +170,10 @@ export class Body{
     const q=(a,b)=>lerp(a,b,r());
     // 目のまわりの形：1ぴきずつちがう
     const pt=real?[q(.101,.108),q(.010,.020),q(.047,.056),q(.066,.080),q(.45,.85),q(1.5,4.5),.03]:[q(.158,.168),q(-.032,-.018),q(.100,.114),q(.124,.142),q(.35,.80),q(.4,1.5),.0];
-    this.u={uBreath:{value:0},uFat:{value:o.fat??0},uTouch:{value:new T.Vector4(0,0,0,0)},uTouchV:{value:new V3()},uFloor:{value:new T.Vector4(0,1,0,99)},uHC:{value:new V3(...j.HC)},uPatch:{value:new T.Vector4(...pt.slice(0,4))},uPatch2:{value:new V3(...pt.slice(4))},
-      uWhite:{value:new T.Color(real?'#f6f0e6':'#fffdf8')},uBlack:{value:new T.Color(real?'#332b29':'#463f4e')},uDirt:{value:o.dirt??q(.1,.8)},uLine:{value:new T.Color('#6a5560')},uN:{value:GL.shells},uWind:{value:0}};
+    // 決まった顔がある子：[横,たて,はば倍,たかさ倍,かたむき,とがり]
+    if(o.patch){const m=o.patch,k=real?[.104,.016,.051,.073,3]:[.163,-.025,.106,.132,.9];pt[0]=k[0]+m[0]*(real?.6:1);pt[1]=k[1]+m[1]*(real?.6:1);pt[2]=k[2]*m[2];pt[3]=k[3]*m[3];pt[4]=m[4];pt[5]=k[4]*m[5]}
+    this.u={uFluff:{value:o.fluff||1},uSpot:{value:new T.Vector4(...(o.spot==='heart'?(real?[1,0,.665,.085]:[1,0,.455,.062]):o.spot==='dot'?(real?[2,.03,-.24,.125]:[2,.02,-.17,.085]):[0,0,0,1]))},uBreath:{value:0},uFat:{value:o.fat??0},uTouch:{value:new T.Vector4(0,0,0,0)},uTouchV:{value:new V3()},uFloor:{value:new T.Vector4(0,1,0,99)},uHC:{value:new V3(...j.HC)},uPatch:{value:new T.Vector4(...pt.slice(0,4))},uPatch2:{value:new V3(...pt.slice(4))},
+      uWhite:{value:new T.Color(o.white?.[real?1:0]||(real?'#f6f0e6':'#fffdf8'))},uBlack:{value:new T.Color(o.black?.[real?1:0]||(real?'#332b29':'#463f4e'))},uDirt:{value:o.dirt??q(.1,.8)},uLine:{value:new T.Color('#6a5560')},uN:{value:GL.shells},uWind:{value:0}};
     this.u.uPatch2.value=new T.Vector4(pt[4],pt[5],pt[6],0);
     const mk=(vs,fs,x,extra={})=>new T.ShaderMaterial({lights:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...LIGHT,...this.u,...x},vertexShader:SK+vs,fragmentShader:fs,...extra});
     this.mats=[];const add=(g,m)=>{const s=new T.SkinnedMesh(g,m);s.frustumCulled=false;s.bind(this.skel,new T.Matrix4());this.root.add(s);this.mats.push(m);return s};
@@ -179,7 +182,7 @@ export class Body{
     this.base.castShadow=true;this.base.receiveShadow=true;
     this.base.customDepthMaterial=new T.ShaderMaterial({uniforms:this.u,vertexShader:SK+'void main(){gl_Position=projectionMatrix*viewMatrix*(modelMatrix*(skm()*vec4(rest()+normal*aFur.x*.05,1.)));}',fragmentShader:'#include <common>\n#include <packing>\nvoid main(){gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}'});
     this.face(j,real);this.pp=new Float32Array(D.pick.length*3);
-    const hs=o.head||1;this.bones.head.scale.setScalar(hs);this.f={open:1,happy:0,sleep:0,gyu:0,star:0,gx:0,gy:0,mouth:'w',jaw:0,blush:.5,tongue:0}}
+    const hs=o.head||1;this.bones.head.scale.setScalar(hs);for(const s of'LR')this.bones['ear'+s].scale.setScalar(o.ear||1);this.f={open:1,happy:0,sleep:0,gyu:0,star:0,gx:0,gy:0,mouth:'w',jaw:0,blush:.5,tongue:0}}
   setShells(n){if(this.sg&&this.sg.instanceCount!==n){this.sg.instanceCount=n;this.u.uN.value=n;this.shell.visible=n>0}}
   face(j,real){const hd=this.bones.head,hh=j.bones[4].h,off=new T.Group();off.position.set(-hh[0],-hh[1],-hh[2]);hd.add(off);this.off=off;
     if(!real){const d=j.dec;this.eL=decal(d.eyeL,[0,0]);this.eR=decal(d.eyeR,[0,0],{mir:1});this.mo=decal(d.mouth,[0,1]);this.bl=[decal(d.blushL,[0,0],{bl:1}),decal(d.blushR,[0,0],{bl:1})];off.add(this.eL,this.eR,this.mo,...this.bl);
@@ -205,5 +208,7 @@ export class Body{
   points(ids,out,M){const{pos,ski,skw}=this.D,B=this.skel.boneMatrices;for(let q=0;q<ids.length;q++){const i=ids[q],x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let X=0,Y=0,Z=0;for(let k=0;k<4;k++){const w=skw[i*4+k]/255;if(!w)continue;const b=ski[i*4+k]*16;X+=w*(B[b]*x+B[b+4]*y+B[b+8]*z+B[b+12]);Y+=w*(B[b+1]*x+B[b+5]*y+B[b+9]*z+B[b+13]);Z+=w*(B[b+2]*x+B[b+6]*y+B[b+10]*z+B[b+14])}out[q*3]=X;out[q*3+1]=Y;out[q*3+2]=Z}return out}
   // 指の線にいちばん近い体の点
   pickRay(o,d,rad=.09){const ids=this.D.pick,P=this.points(ids,this.pp);let bt=1e9,b=-1;const rr=rad*rad;for(let q=0;q<ids.length;q++){const x=P[q*3]-o.x,y=P[q*3+1]-o.y,z=P[q*3+2]-o.z,s=x*d.x+y*d.y+z*d.z;if(s<0)continue;const r2=x*x+y*y+z*z-s*s;if(r2<rr){const c=s+Math.sqrt(r2)*2.2;if(c<bt){bt=c;b=q}}}if(b<0)return null;const i=ids[b];return{t:bt,i,p:new V3(P[b*3],P[b*3+1],P[b*3+2]),rest:new V3(this.D.pos[i*3],this.D.pos[i*3+1],this.D.pos[i*3+2])}}
+  // 頭の表面の点（かざりを つける場所）。d=頭の中心からの向き
+  headSpot(d){const D=this.D,HC=D.j.HC,l=Math.hypot(...d);let b=-9,bi=0;for(const i of D.pick){if(D.ski[i*4]!==4)continue;const x=D.pos[i*3]-HC[0],y=D.pos[i*3+1]-HC[1],z=D.pos[i*3+2]-HC[2],k=(x*d[0]+y*d[1]+z*d[2])/l/Math.hypot(x,y,z);if(k>b){b=k;bi=i}}const n=new V3(D.nor[bi*4],D.nor[bi*4+1],D.nor[bi*4+2]).normalize();return{p:new V3(D.pos[bi*3],D.pos[bi*3+1],D.pos[bi*3+2]),n}}
   dispose(){this.root.removeFromParent();this.mats.forEach(m=>m.dispose());if(this.sg)this.sg.dispose();this.skel.dispose()}
 }

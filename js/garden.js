@@ -1,6 +1,6 @@
 // 屋外：竹林にかこまれた ひろば。ブランコ、すべり台、木、丸太
 import * as T from 'three';
-import {Kit,V3,rng,canvas,tex,skyMat,applySky,lights,Swing,leafGeo} from './kit.js';
+import {Kit,V3,rng,canvas,tex,skyMat,applySky,lights,Swing,leafGeo} from './kit.js?v=20261225b';
 import {mergeVertices} from '../lib/BufferGeometryUtils.js';
 const {sin,cos,PI,max,min,hypot,sqrt,abs,random}=Math;
 const soft=g=>{g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-4);g.computeVertexNormals();return g};
@@ -57,7 +57,7 @@ export class Garden{
     const cv=new T.CatmullRomCurve3([[0,h+.03,.0],[0,h+.02,.42],[0,h-.34,.98],[0,h*.44,1.72],[0,.33,2.36],[0,.24,2.95]].map(a=>new V3(...a)));{const N=36,p=[],n=[],ix=[],uv=[];const prof=[[-.48,.24],[-.46,.05],[-.36,-.02],[0,-.035],[.36,-.02],[.46,.05],[.48,.24]];const v0=.12;for(let i=0;i<=N;i++){const u=v0+(1-v0)*i/N,c=cv.getPointAt(u),t=cv.getTangentAt(u),up=new V3(1,0,0).cross(t).negate().normalize();if(up.y<0)up.negate();for(const[a,b]of prof){p.push(c.x+a,c.y+up.y*b,c.z+up.z*b);uv.push(a,u*4)}}const m=prof.length;for(let i=0;i<N;i++)for(let j=0;j<m-1;j++){const a=i*m+j;ix.push(a,a+m,a+1,a+1,a+m,a+m+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const sm=k.mat(real?'#d85a48':'#ff8a70',{rough:.22,env:1.1,side:T.DoubleSide});k.add(L,g,sm,[0,0,0],[0,0,0],{line:0});
       for(const s of[-1,1]){const rc=new T.CatmullRomCurve3(Array.from({length:14},(_,i)=>{const u=v0+(1-v0)*i/13,c=cv.getPointAt(u);return new V3(c.x+s*.48,c.y+.23,c.z)}));k.add(L,new T.TubeGeometry(rc,40,.035,8),yel,[0,0,0])}}
     const wc=new T.CatmullRomCurve3(Array.from({length:12},(_,i)=>world(cv.getPointAt(i/11))));this.slide={type:'slide',label:'すべり台',w:1.7,busy:null,ladder:true,stairs:[world(new V3(0,0,-1.42)),world(new V3(0,h+.02,-.62))],path:wc};this.slide.stairs[0].y=this.H(this.slide.stairs[0].x,this.slide.stairs[0].z);this.spots.push(this.slide);
-    {const e=world(new V3(0,0,3.3));this.patch(e.x,e.z,1.1,1.0)}for(const z of[-.1,.9,1.7,2.4]){const v=world(new V3(0,0,z));this.obstacles.push({x:v.x,z:v.z,r:.42})}
+    {const e=world(new V3(0,0,3.3));this.patch(e.x,e.z,1.1,1.0)}for(const z of[-.1,.9,1.7,2.4,2.8]){const v=world(new V3(0,0,z));this.obstacles.push({x:v.x,z:v.z,r:.42})}
     // ---- のぼる木
     const tx=.15,tz=-3.75,tg=this.H(tx,tz);const bk=canvas(256,512,(x,w,H)=>{const R=rng(9);x.fillStyle=real?'#6b5138':'#a9794f';x.fillRect(0,0,w,H);for(let i=0;i<(real?900:46);i++){x.strokeStyle=R()<.6?(real?'#46331f':'#8b5f3c'):(real?'#8f7354':'#c39366');x.globalAlpha=real?.35:.8;x.lineWidth=real?1+R()*2.5:3+R()*3;const X=R()*w,y=R()*H;x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+(R()-.5)*14,y+20,X+(R()-.5)*8,y+20+R()*50);x.stroke()}});const bm=k.mat('#ffffff',{map:tex(bk,2,2),rough:.95,env:.1});
     const tp=[];for(let i=0;i<=16;i++){const y=i/16;tp.push(new T.Vector2(.21+.22*Math.exp(-y*13)-.05*y+.012*sin(i*2.1),y*3.4-.15))}k.add(G,new T.LatheGeometry(tp,18),bm,[tx,tg,tz]);const br=(a,l,y,r)=>{const c=new T.CatmullRomCurve3([new V3(0,0,0),new V3(cos(a)*l*.5,l*.28,sin(a)*l*.5),new V3(cos(a)*l,l*.75,sin(a)*l)]);k.add(G,new T.TubeGeometry(c,10,r,8),bm,[tx,tg+y,tz])};br(.4,1.3,2.5,.09);br(2.9,1.4,2.7,.09);br(-1.6,1.1,2.8,.08);
