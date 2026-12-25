@@ -1,0 +1,33 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#4a3a30;--cream:#fffaf0;--leaf:#4e8a45;--leaf2:#dcebc8;--line:#e6dcc8}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#dfeccb;color:var(--ink);font:700 15px/1.45 "BIZ UDPGothic","Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:inherit;border:0;margin:0;padding:0;background:var(--cream);cursor:pointer;touch-action:manipulation;min-height:44px}
+button:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cream);padding:14px 22px;border-radius:18px;z-index:3;white-space:nowrap}#load button{padding:0 12px;color:var(--leaf);text-decoration:underline}
+#top{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;gap:8px;pointer-events:none}#top span{flex:1}#top button{pointer-events:auto}
+.tx{padding:0 16px;border-radius:22px}.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}.ic svg{width:25px;height:25px}.ic b{font-size:20px}
+#bSnd .off{display:none}#bSnd[aria-pressed=false] .off{display:inline}#bSnd[aria-pressed=false] .on{display:none}
+#bar{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;background:var(--cream);border-radius:26px;padding:5px}
+#bar button{width:74px;height:60px;border-radius:21px;font-size:13px;display:grid;place-items:center;align-content:center;gap:1px;background:none;transition:transform .12s}#bar button:active{transform:scale(.92)}#bar svg{width:30px;height:30px;color:var(--leaf)}#bar [aria-pressed=true]{background:var(--leaf);color:#fff}#bar [aria-pressed=true] svg{color:#fff}
+#chip{position:fixed;z-index:4;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;border-radius:22px;padding:0 16px;display:flex;gap:10px;align-items:center;white-space:nowrap}#chip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#chip b{font-size:17px}#chip span{font-weight:400}#chip i{font-style:normal;color:var(--leaf);font-size:13px;border-left:2px solid var(--line);padding-left:10px}.auto #chip i{display:none}
+#tip{position:fixed;z-index:3;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:7px 16px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 28px);text-align:center}#tip.on{opacity:.94}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}#flash.go{animation:fl .45s}@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.sheet #top,.sheet #bar,.sheet #chip,.sheet #tip{visibility:hidden}
+#sheet{position:fixed;inset:0;z-index:6;overflow:auto;display:grid;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.card{position:relative;margin:auto;width:min(680px,100%);background:var(--cream);border-radius:28px;padding:20px 20px 22px}
+#x{position:absolute;right:12px;top:12px;background:var(--leaf2)}
+h1{font:900 clamp(34px,10vw,54px)/1.1 "Zen Maru Gothic","BIZ UDPGothic",sans-serif;margin:4px 0 2px;text-align:center;letter-spacing:.02em}.lead{text-align:center;margin:0 0 14px;font-weight:400}
+.hows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.hows li{font-weight:400;font-size:14px;text-align:center;line-height:1.35}.hows li>b{display:block;font-size:17px;margin-top:5px}
+figure{position:relative;margin:0;border-radius:18px;overflow:hidden;background:var(--leaf2)}figure img,.two img{display:block;width:100%;height:auto}figure>svg{position:absolute;inset:0;width:100%;height:100%}.ar{stroke:#fff;stroke-width:9;filter:drop-shadow(0 0 1.5px #5a4636) drop-shadow(0 0 1.5px #5a4636)}.ring{stroke:#fff;stroke-width:7}
+.go{display:block;width:100%;max-width:320px;margin:18px auto 0;min-height:56px;border-radius:28px;background:var(--leaf);color:#fff;font-size:20px}.go:active{transform:scale(.97)}
+h2{font-size:15px;margin:14px 2px 7px}h2:first-child{margin-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{border-radius:18px;overflow:hidden;padding-bottom:9px;background:#f3ecdc;border:4px solid transparent}.two img{margin-bottom:7px;aspect-ratio:3/2;object-fit:cover}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.four button,.row button{border-radius:22px;background:#f3ecdc}
+.two [aria-pressed=true]{border-color:var(--leaf);background:var(--leaf2)}.four [aria-pressed=true],#mus[aria-pressed=true]{background:var(--leaf);color:#fff}
+.row{display:flex;gap:8px;align-items:center;margin-top:16px}.row #less,.row #more{width:44px;font-size:20px}#num{min-width:52px;text-align:center}#mus{margin-left:auto;padding:0 18px}#mus[aria-pressed=false]{text-decoration:line-through;color:#8c7d6e}
+@media(min-width:700px){.hows{gap:16px}.card{padding:28px 32px}}
+@media(max-height:560px) and (orientation:landscape){.card{width:min(860px,100%);padding:14px 20px 16px}.hows{grid-template-columns:repeat(4,1fr)}h1{font-size:30px}.lead{margin-bottom:8px}.go{margin-top:10px;min-height:48px}#pick .two img{aspect-ratio:3/1}#bar button{height:52px}#bar{bottom:calc(6px + env(safe-area-inset-bottom))}#chip{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#flash.go{animation:none}}

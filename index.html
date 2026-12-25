@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ただただパンダ</title>
+<meta name="description" content="パンダたちを ただただ めでる3Dアプリ。笹をたべて、ころがって、ブランコとすべり台。竹林と、仕事中のデスクの上。アニメ調と、毛なみのある本物ふうを選べます。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta property="og:title" content="ただただパンダ"><meta property="og:description" content="笹をたべて、ころがって、ブランコとすべり台。パンダたちを ただただ めでる3Dアプリ"><meta property="og:type" content="website"><meta property="og:url" content="https://sorafjah.github.io/pandas2/"><meta property="og:image" content="https://sorafjah.github.io/pandas2/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eef4df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ただただパンダ">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261225a">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body class="sheet">
+<!-- build: 2026-12-25a -->
+<canvas id="cv" aria-label="パンダたちの 3D画面"></canvas>
+<div id="load" role="status">パンダを よんでいます…</div>
+<div id="flash"></div>
+<header id="top"><button id="bSet" class="tx">ばしょ・見た目</button><span></span><button id="bSnd" class="ic" aria-pressed="true" aria-label="音をけす"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><g class="on"><path d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.800a7.500 7.500 0 0 1 0 10.400"/></g><path class="off" d="M15.500 9.500l5 5m0-5l-5 5"/></svg></button><button id="bHow" class="ic" aria-label="つかいかた"><b>？</b></button></header>
+<button id="chip"></button><div id="tip" role="status"></div>
+<nav id="bar">
+<button id="bFood"><svg viewBox="0 0 32 32"><path d="M9 29L20 5" stroke-width="3.200"/><path d="M14.500 17c-6-.5-9-4-9.500-8 5 0 9 3 9.500 8zM17 12c5.500 1.500 9.500-.5 11.500-5-4.500-1-9.500.5-11.500 5zM12.500 21.500c5 2.500 9.500 1.500 12.500-2-4-2.300-9-1.700-12.500 2z" fill="currentColor" stroke="none"/></svg>ささ</button>
+<button id="bBall"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.500"/><path d="M16 4.500c-6 6-6 17 0 23M16 4.500c6 6 6 17 0 23"/></svg>ボール</button>
+<button id="bAuto" aria-pressed="false"><svg viewBox="0 0 32 32"><rect x="4" y="10" width="16" height="13" rx="3"/><path d="M20 15l7.500-4v11L20 18"/></svg>おまかせ</button>
+<button id="bCam"><svg viewBox="0 0 32 32"><path d="M5 10.500h5l2-3.500h8l2 3.500h5v14H5z"/><circle cx="16" cy="17" r="4.500"/></svg>しゃしん</button></nav>
+
+<main id="sheet"><section class="card">
+<button id="x" class="ic" aria-label="とじる" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="how"><h1>ただただパンダ</h1><p class="lead">することは、とくにありません。</p>
+<ol class="hows">
+<li><figure><img src="img/how-pet.jpg?v=1" alt="パンダを指でなでている絵" width="360" height="300"><svg viewBox="0 0 360 300"><path class="ar" d="M100 96q74-62 150-4"/><path class="ar" d="M238 66l13 26-29 3"/><use href="#hand" x="232" y="84"/></svg></figure><b>なでる</b>指で すりすり</li>
+<li><figure><img src="img/how-lift.jpg?v=1" alt="パンダを持ちあげている絵" width="360" height="300"><svg viewBox="0 0 360 300"><circle class="ring" cx="182" cy="150" r="30"/><use href="#hand" x="174" y="146"/></svg></figure><b>もちあげる</b>ながおし、ブランコへ</li>
+<li><figure><img src="img/how-food.jpg?v=1" alt="地面をタップして笹をあげている絵" width="360" height="300"><svg viewBox="0 0 360 300"><circle class="ring" cx="252" cy="178" r="24"/><circle class="ring" cx="252" cy="178" r="40" opacity=".5"/><use href="#hand" x="244" y="174"/></svg></figure><b>ささをあげる</b>じめんを タップ</li>
+<li><figure><img src="img/how-cam.jpg?v=1" alt="指で画面を回している絵" width="360" height="300"><svg viewBox="0 0 360 300"><path class="ar" d="M66 196q114 62 228 0"/><path class="ar" d="M92 190l-28 4 9 27M268 190l28 4-9 27"/><use href="#hand" x="172" y="222"/></svg></figure><b>ながめる</b>なぞると まわる</li></ol>
+<button id="toPick" class="go">つぎへ</button></div>
+<div id="pick" hidden><h2>ばしょ</h2><div class="two"><button data-set="place" data-val="garden"><img src="img/p-garden.jpg?v=1" alt="" width="360" height="240">竹林の ひろば</button><button data-set="place" data-val="desk"><img src="img/p-desk.jpg?v=1" alt="" width="360" height="240">仕事中の デスク</button></div>
+<h2>見た目</h2><div class="two"><button data-set="look" data-val="anime"><img src="img/l-anime.jpg?v=1" alt="" width="360" height="240">アニメ調</button><button data-set="look" data-val="real"><img src="img/l-real.jpg?v=1" alt="" width="360" height="240">本物ふう</button></div>
+<h2>そら</h2><div class="four"><button data-set="sky" data-val="day">ひる</button><button data-set="sky" data-val="eve">ゆうがた</button><button data-set="sky" data-val="night">よる</button><button data-set="sky" data-val="snow">ゆき</button></div>
+<div class="row"><span>パンダ</span><button id="less" aria-label="へらす">−</button><output id="num">5ひき</output><button id="more" aria-label="ふやす">＋</button><button id="mus" aria-pressed="true">おんがく</button></div>
+<button id="go" class="go">めでる</button></div></section></main>
+<svg width="0" height="0" style="position:absolute"><symbol id="hand" viewBox="0 0 90 110" width="90" height="110" overflow="visible"><path d="M8 4c6-4 13-1 15 6l9 32 3-1c-1-8 11-11 14-3l1 3c1-7 12-8 14 0l1 5c3-5 11-4 13 3l5 22c3 14-3 24-10 29l1 8-34 8-3-8C24 101 14 84 4 72c-6-8 3-17 11-11l7 6L4 15C2 10 4 6 8 4z" fill="#fff" stroke="#5a4636" stroke-width="5" stroke-linejoin="round"/></symbol></svg>
+<script type="module" src="js/main.js?v=20261225a"></script>
+</body></html>

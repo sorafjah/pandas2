@@ -1,0 +1,39 @@
+<!DOCTYPE html><meta charset=utf-8>
+<script type="importmap">{"imports":{"three":"/pandas2/lib/three.module.min.js"}}</script>
+<script type=module>
+import * as T from 'three';import{loadBody,LIGHT}from'/pandas2/js/body.js';import{Panda}from'/pandas2/js/act.js';import{GLTFExporter}from'/work/node_modules/three/examples/jsm/exporters/GLTFExporter.js';
+const {sin,cos,PI,max,abs,exp,hypot}=Math,ss=(a,b,x)=>{x=max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+window.go=async kind=>{const D=await loadBody(kind,'/pandas2/model/'),real=kind==='real',p=new Panda(D,{rnd:()=>.5,dirt:.2}),b=p.b,j=D.j;p.H=()=>0;p.yaw=0;p.kSink=.012;const n=D.n;
+  // 色を頂点に焼く
+  const col=new Float32Array(n*3),nor=new Float32Array(n*3),W=new T.Color(real?'#f1ebe0':'#fffdf8'),K=new T.Color(real?'#2a2322':'#463f4e'),PK=new T.Color(real?'#4a3431':'#ee9a98'),M=new T.Color('#7d2a28'),c=new T.Color(),u=b.u,pt=u.uPatch.value,p2=u.uPatch2.value,HC=j.HC;
+  for(let i=0;i<n;i++){const x=D.pos[i*3],y=D.pos[i*3+1],z=D.pos[i*3+2],h=[x-HC[0],y-HC[1],z-HC[2]];const w=real?.010:.006;let mk=D.pat[i*4]/127*.12,bl=ss(-w,w,mk);
+    if(h[2]>p2.z&&D.pat[i*4+3]>0){let ex=abs(h[0])-pt.x,ey=h[1]-pt.y;const a=p2.x,X=cos(a)*ex+sin(a)*ey,Y=-sin(a)*ex+cos(a)*ey,k=1-Y*p2.y;const e=(1-hypot(X/(pt.z*k),Y/pt.w))*Math.min(pt.z,pt.w);bl=max(bl,ss(-w,w,e))}
+    c.copy(W).lerp(K,bl);if(D.pat[i*4+1]>0)c.copy(M);
+    const ny=D.nor[i*4+1]/127;if(y<.07&&ny<-.4&&D.pat[i*4+3]<0){const fx=real?.215:(z>0?.215:.190),fz=real?(z>0?.355:-.345):(z>0?.205:-.185),s=real?1:.76;const q=[abs(x)-fx,z-fz];let a=1-hypot(q[0]/(.066*s),(q[1]-.010)/(.036*s));for(let t=0;t<5;t++){const kk=t-2;a=max(a,1-hypot((q[0]-kk*.035*s)/(.0175*s),(q[1]-.088*s+abs(kk)*.012*s)/(.021*s)))}c.lerp(PK,ss(-.1,.15,a))}
+    col.set([c.r,c.g,c.b],i*3);const N=[D.nor[i*4],D.nor[i*4+1],D.nor[i*4+2]],l=hypot(...N)||1;nor.set(N.map(v=>v/l),i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(D.pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(D.ski),4));const sw=new Float32Array(n*4);for(let i=0;i<n*4;i++)sw[i]=D.skw[i]/255;g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));g.setIndex(new T.BufferAttribute(D.idx,1));
+  const root=new T.Group();root.name=real?'PandaReal':'PandaAnime';const hips=b.list[0];root.add(hips);const mesh=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.92}));mesh.name='Body';mesh.bind(b.skel,new T.Matrix4());root.add(mesh);
+  const S=(cl,r)=>new T.MeshStandardMaterial({color:cl,roughness:r});let lids=[],opens=[],closes=[];
+  if(real){b.off.remove(b.nose);b.nose.material=new T.MeshStandardMaterial({color:'#1a1414',roughness:.35});b.nose.geometry.deleteAttribute('color');b.off.add(b.nose);b.eye.forEach((e,i)=>{const ball=e.g.children[0];ball.material=S('#1a0d08',.12);const hl=new T.Mesh(new T.SphereGeometry(.0055,10,8),new T.MeshStandardMaterial({color:'#fff',emissive:'#fff',emissiveIntensity:.6}));hl.position.set(-.007,.010,.0255);e.g.add(hl);const lm=S('#1d1615',.8);lm.side=T.DoubleSide;e.u.material=e.l.material=lm;e.u.name='lidU'+i;e.l.name='lidL'+i;lids.push(e.u,e.l)});b.nose.name='Nose'}
+  else{const tx=b.eL.material.uniforms.uM.value,mk=(m,cx,cy,mir,name)=>{const gg=m.geometry.clone(),uv=gg.attributes.uv;for(let i=0;i<uv.count;i++){let U=uv.getX(i),V=uv.getY(i);if(mir)U=1-U;uv.setXY(i,(cx+.01+U*.98)/6,1-(cy+1-(.01+V*.98))/2)}gg.computeVertexNormals();const e=new T.Mesh(gg,new T.MeshStandardMaterial({map:tx,transparent:true,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));e.name=name;b.off.add(e);return e};
+    opens=[mk(b.eL,0,0,0,'EyeL'),mk(b.eR,0,0,1,'EyeR')];closes=[mk(b.eL,2,0,0,'SleepL'),mk(b.eR,2,0,1,'SleepR')];mk(b.mo,0,1,0,'Mouth');b.off.remove(b.eL,b.eR,b.mo,...b.bl);b.nose.material=S('#2e2229',.4);b.nose.name='Nose';
+    const bc=document.createElement('canvas');bc.width=bc.height=64;const x=bc.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,127,134,.6)');gr.addColorStop(1,'rgba(255,127,134,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const bt=new T.CanvasTexture(bc);bt.colorSpace=T.SRGBColorSpace;for(const m of b.bl){const e=new T.Mesh(m.geometry,new T.MeshStandardMaterial({map:bt,transparent:true,depthWrite:false}));e.geometry.computeVertexNormals();e.name='Cheek';b.off.add(e)}for(const e of closes)e.scale.setScalar(.0001)}
+  // 動きを記録する。くりかえしが つながるように 周期をそろえる
+  p.b.drawFace=function(){if(real){const f=this.f,op=Math.max(0,f.open*(1-f.sleep)*(1-f.happy*.72));for(const e of this.eye){e.u.rotation.x=1.15+(-.52-1.15)*op;e.l.rotation.x=-.45+(.72+.45)*op}this.bones.jaw.rotation.x=-j.JO-.03+f.jaw*PI/180}};
+  // 体の骨だけ使う
+  const clips=[],FPS=20,Pp=2*PI;const rec=(name,TT,pose,fn,o={})=>{p.set(pose,99);p.first=true;p.gait=0;p.v=0;p.run=0;p.flip=p.roll=0;p.jx=p.jv=p.bx=p.bv=0;p.F.sleep=0;p.face=o.face||{};p.brK=0;p.breath=0;const N=Math.round(TT*FPS),tr={},ts=[];const pre=o.pre??1;const nodes=[...b.list,...lids];for(const q of nodes)tr[q.name]={q:[],p:[]};
+    for(let f=-Math.round(pre*FPS);f<=N;f++){const t=f/FPS,w=t/TT;p.blinkT=9;fn(w,t);p.update(1/FPS);if(f<0)continue;ts.push(t);for(const q of nodes){tr[q.name].q.push(...q.quaternion.toArray());tr[q.name].p.push(...q.position.toArray())}}
+    const T_=[];for(const q of nodes){const a=tr[q.name].q;for(let i=4;i<a.length;i+=4)if(a[i]*a[i-4]+a[i+1]*a[i-3]+a[i+2]*a[i-2]+a[i+3]*a[i-1]<0)for(let k=0;k<4;k++)a[i+k]*=-1;if(o.loop!==0){for(let k=0;k<4;k++)a[a.length-4+k]=a[k];const s=tr[q.name].p;for(let k=0;k<3;k++)s[s.length-3+k]=s[k]}T_.push(new T.QuaternionKeyframeTrack(q.name+'.quaternion',ts,a));if(['hips','spine','chest','neck'].includes(q.name))T_.push(new T.VectorKeyframeTrack(q.name+'.position',ts,tr[q.name].p))}
+    const sl=!!(o.face&&o.face.sleep);for(const e of opens)T_.push(new T.VectorKeyframeTrack(e.name+'.scale',[0,TT],sl?[.0001,.0001,.0001,.0001,.0001,.0001]:[1,1,1,1,1,1]));for(const e of closes)T_.push(new T.VectorKeyframeTrack(e.name+'.scale',[0,TT],sl?[1,1,1,1,1,1]:[.0001,.0001,.0001,.0001,.0001,.0001]));clips.push(new T.AnimationClip(name,TT,T_))};
+  const s=(w,k=1,q=0)=>sin((w*k+q)*Pp);
+  rec('Sit',4,'sit',w=>{p.off('chest',-1.6*s(w,2),0,0);p.off('head',2*s(w,2),16*s(w),7*s(w,1,.2));p.off('armL',3*s(w,2),0,0);p.off('armR',3*s(w,2,.3),0,0)});
+  const st=(real?.80:.46);rec('Walk',1.2,'stand',()=>{p.v=st/1.2;p.H=()=>0},{pre:2.4});p.v=0;
+  rec('Eat',2.4,'eat',w=>{const c=ss(.15,.3,w)*(1-ss(.9,1,w));p.off('head',9*(1-c)+2*s(w,8)*c,0,3*s(w,4)*c);p.off('armL',-13*(1-c),0,0);p.off('armR',-10*(1-c),0,0);p.off('foreL',-14*(1-c),0,0);p.off('foreR',-11*(1-c),0,0);p.face={jaw:(1-c)*13+c*(6+6*s(w,8))}});
+  rec('Roll',1.6,'curl',(w)=>{w=max(0,w);if(w<.12||w>.86)p.set('sit',9);else p.set('curl',11);p.flip=ss(.12,.86,w)*Pp},{pre:.8,loop:0});p.flip=0;
+  rec('Back',3,'hug',w=>{p.roll=.40*s(w);p.off('legL',16*s(w,2),0,0);p.off('legR',-16*s(w,2),0,0);p.off('armL',10*s(w,2,.2),0,0);p.off('armR',-10*s(w,2,.2),0,0);p.face={happy:1}});p.roll=0;
+  rec('Swing',2.6,'swing',w=>{p.off('legL',-30*s(w),0,0);p.off('legR',-30*s(w),0,0);p.off('chest',-9*s(w),0,0);p.off('head',-7*s(w),0,0)});
+  rec('Sleep',4,'belly',w=>{p.off('chest',-2.4*s(w),0,0);p.off('head',2*s(w),0,4);p.face={sleep:1,jaw:3+2*s(w)}},{face:{sleep:1},pre:2});
+  p.set('sit',99);p.first=true;p.face={};p.F.sleep=0;p.update(.05);
+  const out=new T.Group();out.name=root.name;out.add(...[...root.children]);window.E={out,clips,T};
+  const bin=await new GLTFExporter().parseAsync(out,{binary:true,animations:clips,onlyVisible:false});let r='';const a=new Uint8Array(bin);for(let i=0;i<a.length;i+=32768)r+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(r)};window.ok=1;
+</script>
