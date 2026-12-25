@@ -1,17 +1,18 @@
 // ただただパンダ：全体の進行、さわる操作、カメラ、設定
 import * as T from 'three';
-import {loadBody,GL,LIGHT,clamp,lerp,smooth} from './body.js?v=20261225d';
-import {Panda} from './act.js?v=20261225d';
-import {Brain} from './brain.js?v=20261225d';
-import {Garden} from './garden.js?v=20261225d';
-import {Desk} from './desk.js?v=20261225d';
-import {Fx} from './fx.js?v=20261225d';
-import {CREW} from './crew.js?v=20261225d';
-import {wear} from './wear.js?v=20261225d';
-import {Post} from './real.js?v=20261225d';
-import {Sound} from './audio.js?v=20261225d';
-import {Kit,bambooStick,canvas,tex} from './kit.js?v=20261225d';
-const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,Q=T.Quaternion,$=s=>document.querySelector(s),V='?v=20261225d';
+import {loadBody,GL,LIGHT,clamp,lerp,smooth} from './body.js?v=20261225e';
+import {Panda} from './act.js?v=20261225e';
+import {Brain} from './brain.js?v=20261225e';
+import {Garden} from './garden.js?v=20261225e';
+import {Desk} from './desk.js?v=20261225e';
+import {Fx} from './fx.js?v=20261225e';
+import {CREW} from './crew.js?v=20261225e';
+import {wear} from './wear.js?v=20261225e';
+import {loadRoom} from './room.js?v=20261225e';
+import {Post} from './real.js?v=20261225e';
+import {Sound} from './audio.js?v=20261225e';
+import {Kit,bambooStick,canvas,tex} from './kit.js?v=20261225e';
+const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,Q=T.Quaternion,$=s=>document.querySelector(s),V='?v=20261225e';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('tadapan.'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('tadapan.'+k,JSON.stringify(v))}catch{}};
 const qs=new URLSearchParams(location.search);
 const S={place:load('place','garden'),look:load('look','anime'),sky:load('sky','day'),num:load('num',6),wearanime:load('wearanime',false),wearreal:load('wearreal',false),snd:load('snd',true),mus:load('mus',true)};
@@ -27,18 +28,20 @@ const sim={brains:[],balls:[],foods:[],camPos:cam.position,scene,snd:new Sound()
 
 // 本物ふうは 奥を ぼかして 描く
 let post=null;
-function draw(){const w=sim.world;if(w&&w.dof&&R.extensions.has('EXT_color_buffer_float')){if(!post)post=new Post(R);post.render(scene,cam,cam.position.distanceTo(ctl.target),w.dof)}else R.render(scene,cam)}
+function draw(){const w=sim.world;if(w&&w.dof&&R.extensions.has('EXT_color_buffer_float')){if(!post)post=new Post(R);post.render(scene,cam,cam.position.distanceTo(ctl.target),w.dof,w.ao||0,GL.uT.value)}else R.render(scene,cam)}
 // ---- 場面をつくる
 let env=null,building=0,kit=null;
 function envMap(){const p=new T.PMREMGenerator(R),s=new T.Scene(),g=new T.SphereGeometry(10,24,16),m=new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 v=normalize(d);vec3 c=mix(vec3(.30,.27,.20),vec3(.75,.85,1.),smoothstep(-.2,.5,v.y));c+=vec3(3.,2.8,2.4)*smoothstep(.80,.92,dot(v,normalize(vec3(.5,.7,.5))));c+=vec3(1.2)*step(abs(v.x+.55),.22)*step(abs(v.y-.35),.25)*step(v.z,0.);gl_FragColor=vec4(c,1.);}'});s.add(new T.Mesh(g,m));const t=p.fromScene(s,.02).texture;p.dispose();return t}
 function drop(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();for(const m of[].concat(x.material||[])){if(m.map)m.map.dispose();m.dispose()}if(x.shadow&&x.shadow.map)x.shadow.map.dispose()})}
 async function build(){const my=++building;$('#load').hidden=false;$('#load').textContent='パンダを よんでいます…';let D;
-  try{D=await loadBody(S.look,'./model/',V)}catch(e){$('#load').innerHTML='よみこめませんでした。電波をたしかめて、<button onclick="location.reload()">もういちど</button>';return}
+  let A=null;
+  try{[D,A]=await Promise.all([loadBody(S.look,'./model/',V),S.look==='real'&&S.place==='desk'?loadRoom(V):null])}catch(e){$('#load').innerHTML='よみこめませんでした。電波をたしかめて、<button onclick="location.reload()">もういちど</button>';return}
   if(my!==building)return;await new Promise(r=>setTimeout(r,30));
   for(const b of sim.brains){b.start(null);b.p.dispose()}sim.brains=[];for(const f of sim.foods)scene.remove(f.o);sim.foods=[];for(const b of sim.balls)scene.remove(b.m);sim.balls=[];sim.follow=null;held=null;
   if(sim.world){scene.remove(sim.world.group);drop(sim.world.group)}
   const real=S.look==='real';R.toneMapping=real?T.ACESFilmicToneMapping:T.NeutralToneMapping;R.toneMappingExposure=real?.84:.88;kit=new Kit(real);if(real&&!env)env=envMap();scene.environment=real?env:null;
-  const w=sim.world=new(S.place==='desk'?Desk:Garden)(real,Qy,S.sky);scene.add(w.group);scene.fog=w.fog;sim.snd.kind=S.place;sim.snd.sky=S.sky;
+  if(A&&!A.pm){const p=new T.PMREMGenerator(R);A.pm=p.fromEquirectangular(A.env).texture;p.dispose()}
+  const w=sim.world=new(S.place==='desk'?Desk:Garden)(real,Qy,S.sky,A);scene.add(w.group);scene.fog=w.fog;sim.snd.kind=S.place;sim.snd.sky=S.sky;
   sim.D=D;crew();view(w.view);R.compile(scene,cam);$('#load').hidden=true;G.ready=true}
 function crew(){while(sim.brains.length>S.num){const b=sim.brains.pop();if(sim.follow===b)sim.follow=null;b.start(null);b.p.dispose()}
   const w=sim.world,desk=S.place==='desk';for(let i=sim.brains.length;i<S.num;i++){const id=CREW[i],an=S.look==='anime',o={...id,fat:id.fat[an?0:1]};if(desk)o.size=id.desk;if(an){o.head=1;o.size*=1.06}const p=new Panda(sim.D,o);p.wear=wear(p,id.wear,kit);p.wear.visible=S['wear'+S.look];p.H=(x,z)=>w.H(x,z);const b=new Brain(p,sim,id);b.name=id.name;

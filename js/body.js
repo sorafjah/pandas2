@@ -1,6 +1,6 @@
 // パンダの見た目。kind='real'（毛の層）/'anime'（ぬりわけ＋りんかく線）。1単位=1m、正面+z、パンダの左が+x
 import * as T from 'three';
-import {furTexture} from './fur3d.js?v=20261225d';
+import {furTexture} from './fur3d.js?v=20261225e';
 const {sin,cos,PI,max,min,abs,random}=Math;
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 

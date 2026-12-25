@@ -1,6 +1,6 @@
 // 本物ふうの ときだけ 使う道具：質感の絵、遠くの竹林、足元の影、写真のような ぼけ
 import * as T from 'three';
-import {rng,canvas,tex} from './kit.js?v=20261225d';
+import {rng,canvas,tex} from './kit.js?v=20261225e';
 const {sin,cos,PI,max,min,abs,hypot,floor,atan2}=Math;
 
 // つなぎ目のない ゆらぎ（0〜1）
@@ -67,7 +67,7 @@ export class Shadows{
     this.m=new T.InstancedMesh(g,m,N);this.m.frustumCulled=false;this.m.renderOrder=1;this.M=new T.Matrix4();this.q=new T.Quaternion();this.v=new T.Vector3();this.s=new T.Vector3();this.p=new T.Vector3();this.Y=new T.Vector3(0,1,0);
     this.base=N-statics.length;statics.forEach(([x,y,z,rx,rz,ry,al],i)=>this.put(this.base+i,x,y,z,rx,rz,ry,al,1))}
   put(i,x,y,z,rx,rz,ry,al,box=0){this.M.compose(this.p.set(x,y,z),this.q.setFromAxisAngle(this.Y,ry),this.s.set(rx,1,rz));this.m.setMatrixAt(i,this.M);this.a.array[i*2]=al;this.a.array[i*2+1]=box;this.m.instanceMatrix.needsUpdate=this.a.needsUpdate=true}
-  update(brains,w){const v=this.v,sd=w.sunDir,ang=atan2(sd.x,sd.z),lx=-sd.x/max(.45,sd.y),lz=-sd.z/max(.45,sd.y),night=w.skyKey==='night'?.75:1,n=PARTS.length+2;
+  update(brains,w){const v=this.v,sd=w.sunDir,ang=atan2(sd.x,sd.z),lx=-sd.x/max(.45,sd.y),lz=-sd.z/max(.45,sd.y),night=(w.skyKey==='night'?.75:1)*(w.shK||1),n=PARTS.length+2;
     for(let i=0;i<8;i++){const b=brains[i];if(!b){for(let k=0;k<n;k++)this.put(i*n+k,0,-9,0,0,0,0,0);continue}const p=b.p,sz=p.size,B=p.b.bones;
       PARTS.forEach(([name,r,al],k)=>{B[name].getWorldPosition(v);const g=w.H(v.x,v.z),h=max(0,v.y-g-r*sz*1.1),f=max(0,1-h/1.4),R=r*sz*(1.1+h*.9);this.put(i*n+k,v.x,g+.028+k*.0005,v.z,R,R,0,al*f*f*night)});
       B.chest.getWorldPosition(v);const g=w.H(v.x,v.z),h=max(0,v.y-g-.35*sz),f=max(0,1-h/2.2);
@@ -87,16 +87,24 @@ export class Post{
 void main(){float c=coc(vU);vec3 s=texture2D(tC,vU).rgb;float w=1.;float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.2832;
  for(int i=1;i<28;i++){float r=sqrt(float(i)/28.),t=float(i)*2.39996+a*.15;vec2 u=vU+vec2(cos(t),sin(t))*r*c*uPx;float k=coc(u);float q=smoothstep(0.,.25,k)+.001;s+=texture2D(tC,u).rgb*q;w+=q;}
  gl_FragColor=vec4(s/w,c);}`});
-    this.comp=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:VS,fragmentShader:COC+`varying vec2 vU;uniform sampler2D tC,tB;uniform vec2 uPx;
+    this.comp=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:VS,fragmentShader:COC+`varying vec2 vU;uniform sampler2D tC,tB,tA;uniform vec2 uPx;uniform float uAo,uTm;
 void main(){float c=coc(vU);vec3 s=texture2D(tC,vU).rgb;vec2 h=uPx*.09;vec3 b=(texture2D(tB,vU+vec2(h.x,h.y)).rgb+texture2D(tB,vU-h).rgb+texture2D(tB,vU+vec2(-h.x,h.y)).rgb+texture2D(tB,vU+vec2(h.x,-h.y)).rgb)*.25;
  vec3 col=mix(s,b,smoothstep(.04,.30,c));float l=dot(col,vec3(.2126,.7152,.0722));col=max(vec3(0.),mix(vec3(l),col,1.07));vec2 q=vU-.5;col*=1.-dot(q,q)*.42;
+ if(uAo>0.){vec2 t=1.6/vec2(textureSize(tA,0));float a=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)a+=texture2D(tA,vU+vec2(i,j)*t).r;a/=9.;col*=mix(1.,a,uAo*(1.-c*.6));col*=1.+(fract(sin(dot(gl_FragCoord.xy+fract(uTm)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.055;}
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`});
+    u.tA={value:null};u.uAo={value:0};u.uK={value:new T.Vector2()};u.uTm={value:0};this.ar=new T.WebGLRenderTarget(4,4,{depthBuffer:false});
+    this.aom=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:VS,fragmentShader:`varying vec2 vU;uniform sampler2D tD;uniform float uNear,uFar;uniform vec2 uK;
+float Z(vec2 u){float d=texture2D(tD,u).x;return uNear*uFar/(uFar-d*(uFar-uNear));}vec3 P(vec2 u){float z=Z(u);return vec3((u*2.-1.)*uK*z,-z);}
+void main(){vec3 p=P(vU);vec2 e=vec2(dFdx(vU.x),dFdy(vU.y));vec3 a=P(vU+vec2(e.x,0.))-p,b=p-P(vU-vec2(e.x,0.)),c=P(vU+vec2(0.,e.y))-p,d=p-P(vU-vec2(0.,e.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+ float r0=.42,s=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;vec2 k=r0/(uK*-p.z*2.);k=min(k,vec2(.12));
+ for(int i=0;i<12;i++){float q=(float(i)+.5)/12.,t=float(i)*2.39996+j;vec3 v=P(vU+vec2(cos(t),sin(t))*q*k)-p;float l=dot(v,v);float f=max(0.,1.-l/(r0*r0));s+=f*max(0.,dot(v,n)-.012*-p.z*.25)/(sqrt(l)+.02);}
+ gl_FragColor=vec4(clamp(1.-s/12.*2.6,0.,1.));}`});
     this.scene=new T.Scene();this.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);this.quad=new T.Mesh(new T.PlaneGeometry(2,2),this.comp);this.quad.frustumCulled=false;this.scene.add(this.quad);this.sz=new T.Vector2()}
-  render(scene,cam,focus,o){const R=this.R,u=this.u;R.getDrawingBufferSize(this.sz);const w=this.sz.x|0,h=this.sz.y|0;if(this.rt.width!==w||this.rt.height!==h){this.rt.setSize(w,h);this.half.setSize(max(1,w>>1),max(1,h>>1))}
+  render(scene,cam,focus,o,ao=0,t=0){const R=this.R,u=this.u;R.getDrawingBufferSize(this.sz);const w=this.sz.x|0,h=this.sz.y|0;if(this.rt.width!==w||this.rt.height!==h){this.rt.setSize(w,h);this.half.setSize(max(1,w>>1),max(1,h>>1));this.ar.setSize(max(1,w>>1),max(1,h>>1))}
     u.uNear.value=cam.near;u.uFar.value=cam.far;u.uFocus.value=focus;u.uMargin.value=focus*o[0]+o[1];u.uRange.value=focus*o[2]+o[3];const px=h*.013;u.uPx.value.set(px/w,px/h);
-    R.setRenderTarget(this.rt);R.render(scene,cam);u.tC.value=this.rt.texture;u.tD.value=this.rt.depthTexture;u.tB.value=null;
-    this.quad.material=this.blur;R.setRenderTarget(this.half);R.render(this.scene,this.cam);u.tB.value=this.half.texture;this.quad.material=this.comp;R.setRenderTarget(null);R.render(this.scene,this.cam)}
+    R.setRenderTarget(this.rt);R.render(scene,cam);u.tC.value=this.rt.texture;u.tD.value=this.rt.depthTexture;u.tB.value=u.tA.value=null;u.uAo.value=ao;u.uTm.value=t;if(ao){u.uK.value.set(1/cam.projectionMatrix.elements[0],1/cam.projectionMatrix.elements[5]);this.quad.material=this.aom;R.setRenderTarget(this.ar);R.render(this.scene,this.cam)}
+    this.quad.material=this.blur;R.setRenderTarget(this.half);R.render(this.scene,this.cam);u.tB.value=this.half.texture;u.tA.value=this.ar.texture;this.quad.material=this.comp;R.setRenderTarget(null);R.render(this.scene,this.cam)}
 }
